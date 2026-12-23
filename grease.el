@@ -1745,19 +1745,26 @@ undo, which restores buffer text and properties but not overlays."
   "Format CHANGE for display in confirmation prompt."
   (pcase change
     (`(:create ,path)
-     (format "  [Create] %s" (grease--relative-path path)))
+     (format "  %-8s %s"
+             (grease--create-action-label)
+             (grease--relative-path path)))
     (`(:delete ,path)
-     (format "  [Delete] %s" (grease--relative-path path)))
+     (format "  %-8s %s"
+             (grease--delete-action-label)
+             (grease--relative-path path)))
     (`(:rename ,old ,new)
-     (format "  [Rename] %s -> %s"
+     (format "  %-8s %s -> %s"
+             (grease--rename-action-label)
              (grease--relative-path old)
              (grease--relative-path new)))
     (`(:move ,src ,dst)
-     (format "  [Move]   %s -> %s"
+     (format "  %-8s %s -> %s"
+             (grease--move-action-label)
              (grease--relative-path src)
              (grease--relative-path dst)))
     (`(:copy ,src ,dst)
-     (format "  [Copy]   %s -> %s"
+     (format "  %-8s %s -> %s"
+             (grease--copy-action-label)
              (grease--relative-path src)
              (grease--relative-path dst)))))
 
@@ -1776,18 +1783,25 @@ undo, which restores buffer text and properties but not overlays."
         (dst (plist-get operation :dst)))
     (pcase kind
       ('create
-       (format "  [Create] %s" (grease--format-semantic-path dst type)))
+       (format "  %-8s %s"
+               (grease--create-action-label)
+               (grease--format-semantic-path dst type)))
       ('delete
-       (format "  [Delete] %s" (grease--format-semantic-path src type)))
+       (format "  %-8s %s"
+               (grease--delete-action-label)
+               (grease--format-semantic-path src type)))
       ('relocate
-       (format (if (equal (file-name-directory src)
+       (format "  %-8s %s -> %s"
+               (if (equal (file-name-directory src)
                           (file-name-directory dst))
-                   "  [Rename] %s -> %s"
-                 "  [Move]   %s -> %s")
+                   (grease--rename-action-label)
+                 (grease--move-action-label)
+                 )
                (grease--format-semantic-path src type)
                (grease--format-semantic-path dst type)))
       ('copy
-       (format "  [Copy]   %s -> %s"
+       (format "  %-8s %s -> %s"
+               (grease--copy-action-label)
                (grease--format-semantic-path src type)
                (grease--format-semantic-path dst type)))
       (_ (format "  [Unknown] %S" operation)))))
@@ -2430,6 +2444,26 @@ possibly rebased raw target to create at DST."
     (if (file-directory-p path)
         (delete-directory path t grease-respect-delete-by-moving-to-trash)
       (delete-file path grease-respect-delete-by-moving-to-trash))))
+
+(defun grease--create-action-label ()
+  "Action label for user for create action."
+  "[Create]")
+
+(defun grease--delete-action-label ()
+  "Action label for user for delete action."
+  "[Delete]")
+
+(defun grease--rename-action-label ()
+  "Action label for user for rename action."
+  "[Rename]")
+
+(defun grease--move-action-label ()
+  "Action label for user for move action."
+  "[Move]")
+
+(defun grease--copy-action-label ()
+  "Action label for user for copy action."
+  "[Copy]")
 
 (defun grease--execute-operation (operation)
   "Execute one planned semantic OPERATION without overwriting destinations."
