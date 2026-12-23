@@ -2419,10 +2419,10 @@ possibly rebased raw target to create at DST."
 (defun grease--delete-path (path &optional entry-kind)
   "Delete PATH itself according to ENTRY-KIND, never a symlink referent."
   (if (or (eq entry-kind 'symlink) (file-symlink-p path))
-      (delete-file path)
+      (delete-file path t)
     (if (file-directory-p path)
-        (delete-directory path t)
-      (delete-file path))))
+        (delete-directory path t t)
+      (delete-file path t))))
 
 (defun grease--execute-operation (operation)
   "Execute one planned semantic OPERATION without overwriting destinations."
