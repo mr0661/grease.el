@@ -141,6 +141,13 @@ the same local/remote filesystem adapter."
   :type 'boolean
   :group 'grease)
 
+(defcustom grease-respect-delete-by-moving-to-trash nil
+  "When non-nil, respect the `delete-by-moving-to-trash` flag.
+The delete inside Grease instead moves files into trash when
+`delete-by-moving-to-trash` and this flag are non-nil."
+  :type 'boolean
+  :group 'grease)
+
 ;;;; Plugin Loading
 
 (defconst grease--source-directory
@@ -2419,10 +2426,10 @@ possibly rebased raw target to create at DST."
 (defun grease--delete-path (path &optional entry-kind)
   "Delete PATH itself according to ENTRY-KIND, never a symlink referent."
   (if (or (eq entry-kind 'symlink) (file-symlink-p path))
-      (delete-file path t)
+      (delete-file path grease-respect-delete-by-moving-to-trash)
     (if (file-directory-p path)
-        (delete-directory path t t)
-      (delete-file path t))))
+        (delete-directory path t grease-respect-delete-by-moving-to-trash)
+      (delete-file path grease-respect-delete-by-moving-to-trash))))
 
 (defun grease--execute-operation (operation)
   "Execute one planned semantic OPERATION without overwriting destinations."
