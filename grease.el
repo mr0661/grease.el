@@ -2450,8 +2450,10 @@ possibly rebased raw target to create at DST."
   "[Create]")
 
 (defun grease--delete-action-label ()
-  "Action label for user for delete action."
-  "[Delete]")
+  "Action label for user for delete action, can be either Delete or Trash."
+  (if (and delete-by-moving-to-trash grease-respect-delete-by-moving-to-trash)
+      "[Trash]"
+    "[Delete]"))
 
 (defun grease--rename-action-label ()
   "Action label for user for rename action."
